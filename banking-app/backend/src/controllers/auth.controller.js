@@ -8,7 +8,7 @@ import { getRolePermissions, roleDefinitions } from '../config/roles.js';
 const accountTypeRoles = {
   member: ['member'],
   staff: Object.keys(roleDefinitions).filter((role) => !['admin', 'super_admin'].includes(role)),
-  admin: ['admin'],
+  admin: ['admin', 'super_admin'],
   super_admin: ['super_admin'],
 };
 
@@ -35,7 +35,7 @@ function issueSession(user, res) {
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.validatedBody;
+    const { accountType, email, password } = req.validatedBody;
     const user = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
       include: { membershipApplication: { select: { status: true } } },
@@ -48,6 +48,9 @@ export async function login(req, res, next) {
 
     const passwordMatches = await bcrypt.compare(password, user.passwordHash);
     if (!passwordMatches) {
+      return res.status(401).json({ message: 'Email or password is incorrect' });
+    }
+    if (!accountMatchesType(user.role, accountType)) {
       return res.status(401).json({ message: 'Email or password is incorrect' });
     }
 

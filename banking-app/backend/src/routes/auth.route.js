@@ -39,6 +39,7 @@ const googleLoginLimiter = rateLimit({
 });
 const accountTypeSchema = z.enum(['member', 'staff', 'admin', 'super_admin']);
 const loginSchema = z.object({
+  accountType: accountTypeSchema,
   email: z.string().trim().email().max(254),
   password: z.string().min(1).refine(
     (password) => Buffer.byteLength(password, 'utf8') <= 72,

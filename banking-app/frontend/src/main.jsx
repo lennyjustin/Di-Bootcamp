@@ -42,7 +42,33 @@ function homePageForUser(user) {
   return Object.entries(pagePermissions).find(([, permission]) => hasPermission(user, permission))?.[0] || 'Dashboard';
 }
 
+const demoAccounts = {
+  admin: [{ name: 'Demo Administrator', email: 'demo.admin@example.test' }],
+  member: [
+    { name: 'Lenny Demo', email: 'lenny.demo@example.test' },
+    { name: 'Jane Demo', email: 'jane.demo@example.test' },
+    { name: 'Justin Demo', email: 'justin.demo@example.test' },
+    { name: 'Alice Demo', email: 'alice.demo@example.test' },
+    { name: 'Manu Demo', email: 'manu.demo@example.test' },
+    { name: 'Telvin Demo', email: 'telvin.demo@example.test' },
+    { name: 'Malivin Demo', email: 'malivin.demo@example.test' },
+    { name: 'Lenny Justin', email: 'lenny.justin@example.test' },
+  ],
+  staff: [
+    { name: 'Cashier / teller', email: 'demo.cashier@example.test' },
+    { name: 'Credit officer', email: 'demo.credit-officer@example.test' },
+    { name: 'Accountant', email: 'demo.accountant@example.test' },
+    { name: 'Board / committee', email: 'demo.board@example.test' },
+    { name: 'Internal auditor', email: 'demo.auditor@example.test' },
+    { name: 'IT support', email: 'demo.it-support@example.test' },
+  ],
+};
+const demoModeEnabled = import.meta.env.VITE_SACCO_DEMO_MODE === 'true';
+const demoPassword = import.meta.env.VITE_DEMO_ACCOUNT_PASSWORD || 'SaccoDemo2026!';
+
 function Login({ onLogin, onBack, onSignUp, onForgotPassword }) {
+  const [accountType, setAccountType] = useState('member');
+  const [demoEmail, setDemoEmail] = useState(demoAccounts.member[0].email);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +82,7 @@ function Login({ onLogin, onBack, onSignUp, onForgotPassword }) {
     try {
       const result = await apiRequest('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ accountType, email, password }),
       });
       onLogin(result.user);
     } catch (requestError) {
@@ -77,6 +103,55 @@ function Login({ onLogin, onBack, onSignUp, onForgotPassword }) {
         <h1>Welcome back</h1>
         <p>Sign in with the email and password for your SACCO account. Your assigned role controls the pages and actions available after sign in.</p>
         {error && <div className="alert error-alert" role="alert">{error}</div>}
+        <label className="form-field">
+          Account type
+          <select
+            name="accountType"
+            autoComplete="off"
+            value={accountType}
+            onChange={(event) => {
+              const nextType = event.target.value;
+              setAccountType(nextType);
+              setDemoEmail(demoAccounts[nextType][0].email);
+            }}
+            required
+          >
+            <option value="admin">Admin</option>
+            <option value="member">Member</option>
+            <option value="staff">Staff</option>
+          </select>
+        </label>
+        {demoModeEnabled && (
+          <section className="demo-login-panel" aria-label="Demo account sign in">
+            <div className="demo-login-heading">
+              <strong>Try a demo account</strong>
+              <span>Sample data only</span>
+            </div>
+            <label className="form-field">
+              Choose demo account
+              <select value={demoEmail} onChange={(event) => setDemoEmail(event.target.value)}>
+                {demoAccounts[accountType].map((account) => (
+                  <option key={account.email} value={account.email}>{account.name} · {account.email}</option>
+                ))}
+              </select>
+            </label>
+            <div className="demo-password-row">
+              <span>Shared demo password</span>
+              <code>{demoPassword}</code>
+            </div>
+            <button
+              type="button"
+              className="demo-fill-button"
+              onClick={() => {
+                setEmail(demoEmail);
+                setPassword(demoPassword);
+                setError('');
+              }}
+            >
+              Fill demo sign-in
+            </button>
+          </section>
+        )}
         <label className="form-field">
           Email address
           <input
@@ -108,7 +183,7 @@ function Login({ onLogin, onBack, onSignUp, onForgotPassword }) {
         <button className="primary-button sign-in-button" type="submit" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
-        <small className="auth-footnote">Administrator accounts are created using the backend setup command.</small>
+        <small className="auth-footnote">Select the account type assigned to your sign-in.</small>
         <button type="button" className="auth-switch-button" onClick={onSignUp}>New member? Create an account</button>
       </form>
     </main>

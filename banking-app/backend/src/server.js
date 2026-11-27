@@ -47,6 +47,15 @@ app.use(helmet({
   },
 }));
 if (process.env.NODE_ENV === 'production') {
+  app.get('/promo.html', (req, res, next) => {
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    );
+    return res.sendFile(resolve(frontendDist, 'promo.html'), (error) => {
+      if (error) next(error);
+    });
+  });
   app.use(express.static(frontendDist));
 }
 app.use(originGuard);
@@ -90,6 +99,10 @@ app.use(notFound);
 app.use(errorHandler);
 
 await prisma.$connect();
+if (process.env.SACCO_DEMO_MODE === 'true') {
+  await import('../prisma/seed-demo.js');
+  await prisma.$connect();
+}
 const server = app.listen(port, () => {
   console.log(`API listening on http://localhost:${port}`);
 });

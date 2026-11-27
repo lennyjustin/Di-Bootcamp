@@ -56,6 +56,7 @@ function LandingPage({ onSignIn, onSignUp }) {
         </a>
         <nav className="landing-links" aria-label="Main navigation">
           <a href="#home">Home</a>
+          <a href="/promo.html">60-sec promo</a>
           <a href="#about">About</a>
           <a href="#platform">Features</a>
           <a href="#payments">M-Pesa</a>
@@ -78,7 +79,7 @@ function LandingPage({ onSignIn, onSignUp }) {
             </p>
             <div className="landing-hero-actions">
               <button type="button" className="landing-primary" onClick={onSignUp}>Get started <Icon name="arrowRight" size={17} /></button>
-              <a className="landing-secondary" href="#platform"><span className="play-mark"><Icon name="play" size={14} /></span> Explore features</a>
+              <a className="landing-secondary" href="/promo.html"><span className="play-mark"><Icon name="play" size={14} /></span> Watch the 60-sec story</a>
             </div>
             <div className="landing-trust-note">
               <span className="trust-mark"><Icon name="shield" size={14} /></span>
